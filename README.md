@@ -30,6 +30,38 @@ y, x = np.meshgrid(np.linspace(0, width, steps) - width/2, np.linspace(0, width,
 PFC_field = PFC_hex(steps,0.6)
 PFC_field.init_crystal_seed_center(-0.3, 0.5, x, y, steps, width, 0, 2*np.pi, shape = "L_p", modulate = True, R = 3, p=1)
 ```
+The last line can be modified. The other options are: 
+- ```python
+  PFC_hex.init_stripe_seed_center #for a striped seed at the center of the alttice
+  ```
+
+- ```python
+  PFC_hex.init_crystal_seed_center_extend #For a lattice divided into subcells, with one seed at each center
+  ```
+
+- ```python
+  PFC_hex.init_random_crystal_seeds #For seeds located at random places
+  ```
+
+- ```python
+  PFC_hex.init_random_crystal_seeds_extend #For a lattice divided into subcells, with one seed at random locations in each subcell
+  ```
+
+There are utilities functions to compute the energy density, chemical potential, microscopic stress tensor, strain tensor, torsion tensor and amplitudes.
+The update function:
+```python
+#UPDATE FUNCTION
+    #-dt: integration step
+    #-mob: mobility coefficient (often written as M in the literature)
+    #-q2 (numpy array): array with the possible values of q2 for the given discretization (for instance, the one obtained with np.fft.fftfreq) 
+def update(self,dt,mob, q2):
+        psi_hat = np.fft.fft2(self.psi)
+        psi_hat = (psi_hat - mob*q2*(np.fft.fft2(self.psi**3)*dt))/(1+mob*q2*((1-q2)**2-self.epsilon)*dt)
+        self.psi= np.real(np.fft.ifft2(psi_hat))
+```
+Implements the pseudospectral scheme:
+
+$$ \hat{\psi}_q(t^{n+1})=\frac{\hat{\psi}_q(t^{n}) - \Delta t Mq^2F[\psi(\cdot,t^n)^3]}{1+Mq^2(-\epsilon +(1-q^2)^2)\Delta t} $$
 
 ## PFC_square
 This is the class for a model based on the square symmetry, based on the energy functional:
