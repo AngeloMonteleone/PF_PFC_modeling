@@ -28,6 +28,8 @@ $$ \frac{\partial\psi}{\partial t} = M\nabla^2((-\epsilon +(1+\nabla^2)^2)\psi +
 
 An example instance of the object is done with:
 ```python
+import numpy as np
+from utilities.PFC_classes import PFC_hex
 width = 128
 steps = 128
 y, x = np.meshgrid(np.linspace(0, width, steps) - width/2, np.linspace(0, width, steps) - width/2)
@@ -116,5 +118,6 @@ $$ F[\psi]=\int_{\Omega}d^n x \bigg[\frac{\psi}{2}\bigg(\lambda - k + k(1+\nabla
 ## Bibliography
 [1] S. K. Mkhonta, K. R. Elder, and Zhi-Feng Huang. “Exploring the Complex World of Two-Dimensional Ordering with Three Modes”.
 In: Phys. Rev. Lett. 111 (2013), page 035501. doi: 10.1103/PhysRevLett.111.035501
+
 [2] Vidar Skogvoll, Audun Skaugen, and Luiza Angheluta. “Stress in ordered systems: Ginzburg-Landau-typedensityfieldtheory”.
 In: Phys.Rev.B103.22 (2021),page224107. doi: 10.1103/PhysRevB.103.224107
