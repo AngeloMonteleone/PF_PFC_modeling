@@ -126,7 +126,72 @@ With triangular symmetry:
 However, for small simulation boxes, the most straightforward is the circular one. Other shapes are useful for computations on larger domains, where dendrites arise.
 
 ## Relevant quantities
-Other relevant quantities that can be computed from the density field $\psi$ are:
+The stress tensor is defined following the treatment of [2]. It is implemented, for the hexagonal symmetry, by the function:
+
+```python
+    def micro_elasticity(self,i,j, qx, qy, q2):
+        delta_part = 0
+        if(i==j):
+            delta_part = self.energy_density(q2)-self.mu(q2)*self.psi
+        psi_hat = np.fft.fft2(self.psi)
+        q_i = qx if i==0 else qy
+        q_j = qx if j==0 else qy
+        h_part = np.fft.ifft2(-((1-q2))*psi_hat)*np.fft.ifft2((1j*q_i)*(1j*q_j)*psi_hat) + np.fft.ifft2(((1-q2))*(1j*q_i)*psi_hat)*np.fft.ifft2(1j*q_j*psi_hat)
+        return np.real(delta_part+h_part)
+```
+in the class PFC_hex (other classes have analogous functions to compute stress).
+Essentially, thorugh variational methods, one can relate the microscopic stress tensor to the differential oprators of the energy functional. For instance, the hexagonal symmetry has a form of the energy:
+
+$$ f = \frac{1}{2}(\mathcal{L}\psi)^2+-\epsilon\frac{\psi^2}{2}+\frac{\psi^4}{4} $$
+
+with $L=(1+\nabla^2)$. The corresponding tensor is
+
+$$ \tilde{\sigma}_{ij}=\delta_{ij}(f-\mu\psi) -\mathcal{L}\psi\partial_i\partial_j\psi + (\partial_i\mathcal{L}\psi)\partial_j\psi $$
+
+with $\mu=\frac{\delta F}{\delta \psi}$ obtained from the free energy functional. The chemical potential is computed through:
+
+```python
+#Computes the chemical potential
+    def mu(self, q2):
+        mu_hat = ((1-q2)**2-self.epsilon)*np.fft.fft2(self.psi)+np.fft.fft2(self.psi**3)
+        return np.real(np.fft.ifft2(mu_hat))
+```
+
+The amplitudes instead are an alternative formulation for the density field. Given the one-mode expansion of the scalar density
+
+$$ \psi=\psi_0 + \sum_{\vec{G}} \eta_{\vec{G}} (x;A)e^{i \vec{G}\cdot \vec{r}} +h.c $$
+
+The complex amplitudes can be obtained by 
+
+$$ \eta_{\vec{G}} (x;A) \simeq \int_{u.c.}d^2 r e^{-i\vec{G}\cdot \vec{r}}\psi(\vec{r}) $$
+
+where the integral can also be substituted by an integration over the whole space and a given kernel K(r). This is the choice we made in the code, where a gaussian kernel with standard deviation equal to one lattice parameter $a_0=2\pi$ was taken. This is implemented by the function 
+
+```python
+#Computes the complex amplitudes for the different modes. See APFC model for more info
+    def get_amplitudes(self, x, y, angle, sig):
+        field = torch.tensor(self.psi)
+        x = torch.tensor(x)
+        y = torch.tensor(y)
+
+        ampl = []
+        print(angle)
+        angle = np.radians(angle)
+        rot_mat = np.array([
+            [np.cos(angle), -np.sin(angle)],
+            [np.sin(angle), np.cos(angle)]
+        ])
+        
+        for i in range(len(self.vectors)):
+            vec = torch.tensor(np.dot(rot_mat,self.vectors[i]))
+            dot_prod_field = - (x*vec[0] + y*vec[1])
+            field_times_phase = field*torch.exp(1j*dot_prod_field)
+            ampl.append(scipy.ndimage.gaussian_filter(field_times_phase,sigma=sig))
+            
+        return ampl
+```
+
+for the case of the hexagonal symmetry.
 
 ## Graphical interface
 To play with simulations I developed a rudimental GUI to create the initial state and visualize important quantities. It can be activated with the simple code:
