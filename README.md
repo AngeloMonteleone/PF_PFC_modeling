@@ -1,34 +1,7 @@
 # PF_PFC_modeling
 Library for implementations of Phase Field (PF) and Phase Field Crystal (PFC) simulations
 The core file of the library is the PFC_classes.py file, where functions relative to different PFC models are encapsulated into different classes. Each class is provided with moethods for intializing the initial state of the density profile, as well as functions to compute the energy density, the chemical potential and other relevant quantities that can be derived from the density field.
-Moreover each class is provided with an update function, which implements a semi-implicit pseudo-spectral scheme which solves the relative conservative flow evolution of the density field. To play with simulations I developed a rudimental GUI to create the initial state and visualize important quantities. It can be activated with the simple code:
-```python
-from utilities.PFC_gui import *
-import tkinter as tk
-
-root = tk.Tk()
-live_menu(root)
-root.mainloop()
-```
-<p>
-  <img align="center" width="250" height="250" src="images\start_screen.png">
-</p>
-The options, in order, are:
-
-- size of the simulation box
-- number of discretization points per axis
-- integration timestep
-- average value of the scalar field (see "initial conditions" on this page for more)
-- value of the phenomenological temperature $\epsilon$
-- mobility coeffcicent $M$
-- number of integration steps in each frame
-- symmetry of the crystal structure ("hex" or "square")
-- apply correction to the simulation box (this is technicality, essentially this multiplies by a tiny amount the parameter "width" to delete spurious stress effects)
-- size of the crystal seeds (in units of number of atoms)
-- mode (for now "pseudo" is the only option, the others are to be used together with other codes not yet cited in this page)
-
-This will open up a menu where you can set up different properties of the simulation.
-
+Moreover each class is provided with an update function, which implements a semi-implicit pseudo-spectral scheme which solves the relative conservative flow evolution of the density field. 
 ## PFC_hex
 This is the class for a model based on the triangular/hexhagonal symmetry, based on the energy functional:
 
@@ -127,9 +100,16 @@ This is the class for a model based on the triangular/hexhagonal symmetry with a
 
 $$ F[\psi]=\int_{\Omega}d^n x \bigg[\frac{\psi}{2}\bigg(\lambda - k + k(1+\nabla^2)^2\bigg)\psi - \delta\frac{\psi^3}{6}+ \frac{\psi^4}{12}\bigg] $$
 
-## Initial conditions
-All classes are equipped with functions to initialize the density field with a given modulation shape (see _showcase.py_ for info):
+## Initial conditions 
+The field is initialized in the following way. Given a periodic seed:
 
+$$ \psi_{\text{seed}}^i(\vec{r}) = \frac{A}{2}\sum_{n=1}^3\cos((R(\theta^i)\vec{G}_n)\cdot(\vec{r}-\vec{r}_i)) $$
+
+where $R(\theta^i)$ is a rotation matrix for a given angle, $\vec{G}_n$ is a crystallographic vector and $\vec{r}_i$ is the location of the seed. Then the field is defined as:
+
+$$ \psi(\vec{r},0) = \psi_0 + \sum_{i=1}^NM(|\vec{r}-\vec{r}_i|)\psi_{\text{seed}}^i(\vec{r}) $$
+
+where $M(r)$ is a given modulation function. In practice it is often a variation of the Heaviside theta, so that the field has a periodic perturbation in a restricted area and is equal to  $\psi_0$ elsewhere. The classes PFC_hex, PFC_gen, PFC_hex_v2 are equipped with different types of modulations, a couple of examples are shown here below.
 With square symmetry
 <p>
 <img align="center" width="250" height="250" src="init_showcase/cross_sq_sym.png">
@@ -143,6 +123,59 @@ With triangular symmetry:
 <img align="center" width="250" height="250" src="init_showcase/square_tri_sym.png">
 </p>
 
+However, for small simulation boxes, the most straightforward is the circular one. Other shapes are useful for computations on larger domains, where dendrites arise.
+
+## Relevant quantities
+Other relevant quantities that can be computed from the density field $\psi$ are:
+
+## Graphical interface
+To play with simulations I developed a rudimental GUI to create the initial state and visualize important quantities. It can be activated with the simple code:
+This will open up a menu where you can set up different properties of the simulation.
+```python
+from utilities.PFC_gui import *
+import tkinter as tk
+
+root = tk.Tk()
+live_menu(root)
+root.mainloop()
+```
+<p>
+  <img align="center" width="250" height="250" src="images\start_screen.png">
+</p>
+The options, in order, are:
+
+- size of the simulation box
+- number of discretization points per axis
+- integration timestep
+- average value of the scalar field (see "initial conditions" on this page for more)
+- value of the phenomenological temperature $\epsilon$
+- mobility coeffcicent $M$
+- number of integration steps in each frame
+- symmetry of the crystal structure ("hex" or "square")
+- apply correction to the simulation box (this is technicality, essentially this multiplies by a tiny amount the parameter "width" to delete spurious stress effects)
+- size of the crystal seeds (in units of number of atoms)
+- mode (for now "pseudo" is the only option, the others are to be used together with other codes not yet cited in this page)
+
+For instance, once the program starts, one can use the "draw mode" to set the field to the uniform value. In this mode one can click on the screen and position different seeds with different orientations.
+<p>
+  <img align="center" width="250" height="250" src="images\draw_mode_click.png">
+  <img align="center" width="250" height="250" src="images\draw_seed_0.png">
+  <img align="center" width="250" height="250" src="images\draw_seed_15.png">
+</p>
+The information on the seeds appears in the bottom part of the screen. The simulation can be resumed, paused, rewound and saved and different quantities can be visualized on screen:
+
+- Energy density (button "energy")
+- Microscopic stress tensor (button "stress")
+- Coarse grained stress tensor (button "apply coarse")
+- Power spectrum (button "psi_hat")
+- scalar field $\psi$ (button "psi")
+
+Under the first line of buttons there are four selectors, meant to:
+- choose the amplitude related quantity
+- choose the stress tensor component
+- choose which seed (first, second,...) to use for computing ampitudes
+- choose which quantity to show on the right panel
+  
 
 ## Bibliography
 [1] S. K. Mkhonta, K. R. Elder, and Zhi-Feng Huang. “Exploring the Complex World of Two-Dimensional Ordering with Three Modes”.
