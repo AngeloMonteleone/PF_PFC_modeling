@@ -1,22 +1,34 @@
 # PF_PFC_modeling
 Library for implementations of Phase Field (PF) and Phase Field Crystal (PFC) simulations
-The core file of the library is the PFC_classes.py file, where functions relative to different PFC models are encapsulated into different classes. Each class is provided with moethods for intializing the initial state of the density profile, as well as functions to compute the energy density, the chemical potential and other relevant quantities that can be derived from the density field. All classes are equipped with functions to initialize the density field with a given modulation shape (see _showcase.py_ for info):
+The core file of the library is the PFC_classes.py file, where functions relative to different PFC models are encapsulated into different classes. Each class is provided with moethods for intializing the initial state of the density profile, as well as functions to compute the energy density, the chemical potential and other relevant quantities that can be derived from the density field.
+Moreover each class is provided with an update function, which implements a semi-implicit pseudo-spectral scheme which solves the relative conservative flow evolution of the density field. To play with simulations I developed a rudimental GUI to create the initial state and visualize important quantities. It can be activated with the simple code:
+```python
+from utilities.PFC_gui import *
+import tkinter as tk
 
-With square symmetry
+root = tk.Tk()
+live_menu(root)
+root.mainloop()
+```
 <p>
-<img align="center" width="250" height="250" src="init_showcase/cross_sq_sym.png">
-<img align="center" width="250" height="250" src="init_showcase/hollow_circle_sq_sym.png">
-<img align="center" width="250" height="250" src="init_showcase/square_sq_sym.png">
+  <img align="center" width="250" height="250" src="images\start_screen.png">
 </p>
-With triangular symmetry:
-<p>
-<img align="center" width="250" height="250" src="init_showcase/cross_tri_sym.png">
-<img align="center" width="250" height="250" src="init_showcase/hollow_circle_tri_sym.png">
-<img align="center" width="250" height="250" src="init_showcase/square_tri_sym.png">
-</p>
+The options, in order, are:
 
+- size of the simulation box
+- number of discretization points per axis
+- integration timestep
+- average value of the scalar field (see "initial conditions" on this page for more)
+- value of the phenomenological temperature $\epsilon$
+- mobility coeffcicent $M$
+- number of integration steps in each frame
+- symmetry of the crystal structure ("hex" or "square")
+- apply correction to the simulation box (this is technicality, essentially this multiplies by a tiny amount the parameter "width" to delete spurious stress effects)
+- size of the crystal seeds (in units of number of atoms)
+- mode (for now "pseudo" is the only option, the others are to be used together with other codes not yet cited in this page)
 
-Moreover each class is provided with an update function, which implements a semi-implicit pseudo-spectral scheme which solves the relative conservative flow evolution of the density field
+This will open up a menu where you can set up different properties of the simulation.
+
 ## PFC_hex
 This is the class for a model based on the triangular/hexhagonal symmetry, based on the energy functional:
 
@@ -114,6 +126,23 @@ $$ \hat{\psi}_q(t^{n+1})=\frac{\hat{\psi}_q(t^{n}) - \Delta t Mq^2F[-\tau\psi(\c
 This is the class for a model based on the triangular/hexhagonal symmetry with an alternative form of the functional:
 
 $$ F[\psi]=\int_{\Omega}d^n x \bigg[\frac{\psi}{2}\bigg(\lambda - k + k(1+\nabla^2)^2\bigg)\psi - \delta\frac{\psi^3}{6}+ \frac{\psi^4}{12}\bigg] $$
+
+## Initial conditions
+All classes are equipped with functions to initialize the density field with a given modulation shape (see _showcase.py_ for info):
+
+With square symmetry
+<p>
+<img align="center" width="250" height="250" src="init_showcase/cross_sq_sym.png">
+<img align="center" width="250" height="250" src="init_showcase/hollow_circle_sq_sym.png">
+<img align="center" width="250" height="250" src="init_showcase/square_sq_sym.png">
+</p>
+With triangular symmetry:
+<p>
+<img align="center" width="250" height="250" src="init_showcase/cross_tri_sym.png">
+<img align="center" width="250" height="250" src="init_showcase/hollow_circle_tri_sym.png">
+<img align="center" width="250" height="250" src="init_showcase/square_tri_sym.png">
+</p>
+
 
 ## Bibliography
 [1] S. K. Mkhonta, K. R. Elder, and Zhi-Feng Huang. “Exploring the Complex World of Two-Dimensional Ordering with Three Modes”.
