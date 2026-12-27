@@ -64,7 +64,12 @@ Evolution using the second model, with $\beta$ constant and $W(\theta)=1+\alpha\
 </p>
 
 # Phase Field Crystal model
-The core file of the library is the PFC_classes.py file, where functions relative to different PFC models are encapsulated into different classes. Each class is provided with moethods for intializing the initial state of the density profile, as well as functions to compute the energy density, the chemical potential and other relevant quantities that can be derived from the density field.
+This model changes the energy functional to favor periodic structures [4]. The order parameter represents an atomic density, i.e.: its peaks represent the presence, or absence of a an atom. It can be used to model crystal growth, grain boundaries, defects, dislocations,...
+Another difference is that it uses a conservative flow:
+
+$$ \frac{\partial \psi}{\partial t} = M\nabla^2\mu $$
+
+with $M$ a constant mobility coefficient. Here I present the code I wrote to simulate the PFC equations, the core file PFC_classes.py, where functions relative to different PFC models are encapsulated into different classes. Each class is provided with moethods for intializing the initial state of the density profile, as well as functions to compute the energy density, the chemical potential and other relevant quantities that can be derived from the density field.
 Moreover each class is provided with an update function, which implements a semi-implicit pseudo-spectral scheme which solves the relative conservative flow evolution of the density field.
 
 ## PFC_hex
@@ -315,3 +320,5 @@ In: Phys. Rev. Lett. 111 (2013), page 035501. doi: 10.1103/PhysRevLett.111.03550
 In: Phys.Rev.B103.22 (2021),page224107. doi: 10.1103/PhysRevB.103.224107
 
 [3] S. M. Allen and J. W. Cahn. “A microscopic theory for antiphase boundary motion and its application to antiphase domain coarsening”. In: Acta Metallurgica 27.6 (1979), pp. 1085–1095. issn: 0001-6160. doi: https://doi.org/10.1016/0001-6160(79)90196-2.
+
+[4] K. R. Elder, M. Katakowski, M. Haataja, and M. Grant. “Modeling Elasticity in Crystal Growth”. In: Phys. Rev. Lett. 88 (24 June 2002), p. 245701. doi: 10.1103/PhysRevLett.88.24570
