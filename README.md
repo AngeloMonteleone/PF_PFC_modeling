@@ -2,24 +2,31 @@
 Library for implementations of Phase Field (PF) and Phase Field Crystal (PFC) simulations for my MSc Thesis in Physics. The main focus of these libraries is the implementation of a semi-implicit pseudo-spectral scheme to solve the evolution equations of these models.
 Given a differential equation separated into linear and non-linear terms:
 
-$$ $\pdv{\phi}{t}=N(\phi)+L\phi$ $$
+$$ \frac{\partial \phi}{\partial t}=N(\phi)+L\phi $$
 
 with $L$ some linear operator and $N$ a non-linear function. The scheme is:
 
 $$ \hat{\phi}_q(t^{n+1})=\frac{\hat{\phi}_q(t^{n}) + \Delta t \hat{N}_q(t^{n})}{1-A(\vec{q})\Delta t} $$
 
-where $\hat{N}_q(t)=FT[N(\phi)]$ is the Fourier transform of the non-linear part of the evolution equation and $A(\vec{q})$ is the coefficient of the transformed linear part $\hat{L}_q(t)=F[L(\phi)] =A(\vec{q})\hat{\phi}_q(t)$.
+where 
+- $\hat{N}_q(t)=FT[N(\phi)]$ is the Fourier transform of the non-linear part of the evolution equation
+- $A(\vec{q})$ is the coefficient of the transformed linear part $\hat{L}_q(t)=F[L(\phi)] =A(\vec{q})\hat{\phi}_q(t)$.
 
 # Phase Field modeling
 In this section we cover the implemented Phase Field models used to model solidification processes. The order parameter $\phi$ distinguishes between the two phases of the system (solid or liquid) with a diffuse interface. They are based on an energy functional $F[\phi]$ and a dissipative flow, given by $\frac{\partial\phi}{\partial t}=-\beta\mu$, where the chemical potential is $\mu=\frac{\delta F}{\delta \psi}$. All functions used to display PF results are in the library _final_solid.py_. 
 ## Mean curvature flow
-The following energy functional models the simplest possible solidification process, where the evolution is governed by the curvature of the interfaces between phases:
+The following energy functional models the simplest possible solidification process, where the evolution is governed by the curvature [3] of the interfaces between phases:
 
 $$ F[\phi,T] = \int_{\Omega}d^nx\bigg(\frac{\varepsilon}{2}|\nabla\phi|^2+g_B(\phi,T)\bigg) $$
 
 with $g_B(\phi,T)=\frac{18}{\varepsilon}\phi^2(1-\phi)^2$ a double well potential. One of two phases is favored so any solid domain either shrinks to the null set or fills the whole domain. This gives the non-linear and linear parts:
 -  $N(\phi) = -\beta\frac{18}{\varepsilon}(4\phi^3 -6\phi^2)\Longrightarrow\hat{N}_q(t) = -\beta\frac{18}{\varepsilon}(4F[\phi(\cdot,t)^3] -6F[\phi(\cdot,t)^2]$
 -  $L\phi=\beta\varepsilon \nabla^2\phi-\beta\frac{36}{\varepsilon}\phi\Longrightarrow A(\vec{q})=-\beta\varepsilon q^2 - \beta\frac{36}{\varepsilon}$ 
+
+This is a sample evolution of a circular domain, which shrinks until it disappears due to its non-zero curvature:
+<p>
+  <img align="center" width="750" src="images/A_C_Basic (1).png">
+</p>
 
 ## Isothermal solidification
 To Introduce temperature as a parameter we change the potential to:
@@ -29,8 +36,31 @@ $$ g_B(\phi,T)=w(\phi) + \Delta\mu p(\phi) $$
 with $\Delta \mu = \frac{L}{T_m}(T-T_m)$ is the difference in chemical potential between the solid and liquid phase. Using $w(\phi)=\frac{18}{\varepsilon}\phi^2(1-\phi)^2$ and an interpolating function $p(\phi)=\phi^3(10-15\phi+6\phi^2)$, the non-linear part changes to:
 - $N(\phi) = -\beta\bigg[\frac{72}{\varepsilon}\phi^3 - \frac{108}{\varepsilon}\phi^2 + \frac{L}{T_m}(T-T_m)p'(\phi)\bigg]$
 
+This is a sample evolution of a circular domain. It shrinks when melting and expands when freezing
+<p>
+  <img align="center" width="750" src="images/A_C_Melt_Freeze.png">
+</p>
+
 ## Crystal faceting
-We can introduce anisoptropy as a dependence on the angle $\theta = \arctan\bigg(\frac{\partial\phi}{\partial y}/\frac{\partial\phi}{\partial x}\bigg)$ in the evolution equation of the field. For instance we can keep the same energy functional and introduce a variable diffusion coefficient $\beta(\theta)=B(1+\alpha\sin(N\theta))$
+We introduce anisoptropy as a dependence on the angle $\theta = \arctan\bigg(\frac{\partial\phi}{\partial y}/\frac{\partial\phi}{\partial x}\bigg)$ in the evolution equation of the field. For instance, we can keep the same energy functional and introduce a variable diffusion coefficient $\beta(\theta)=B(1+\alpha\sin(N\theta))$. This changes the non-linear part of the equation to:
+- $N(\phi) = -B\bigg[\frac{72}{\varepsilon}\phi^3 - \frac{108}{\varepsilon}\phi^2 + \frac{L}{T_m}(T-T_m)p'(\phi)\bigg]-B\alpha\sin(N\theta(\phi))\mu(\phi)$
+
+Another option is to keep $\beta$ constant and change directly the energy functional:
+
+$$ F[\phi,T] = \int_{\Omega}d^2x\bigg(\frac{\varepsilon}{2}|W(\theta)\nabla\phi|^2+g_B(\phi,T)\bigg) $$
+
+This changes the chemical potential. Variational calculus tells us that in this case:
+- $L\phi=-\beta\frac{36}{\varepsilon}\phi$
+- $N(\phi) = -\beta\bigg[\frac{72}{\varepsilon}\phi^3 - \frac{108}{\varepsilon}\phi^2 + \frac{L}{T_m}(T-T_m)p'(\phi)\bigg] -\beta\varepsilon\bigg(\nabla_x(WW'\nabla_y\phi) - \nabla_y(WW'\nabla_x\phi)-\vec{\nabla}\cdot(W^2\vec{\nabla}\phi)\bigg)$
+
+This is a sample evolution of a circular domain for the non-constant mobility. It develops a polygon shaped domain, with the number of sides depending on the parameter $N$
+<p>
+  <img align="center" width="750" src="images/A_C_anis.png">
+</p>
+Evolution using the second model, with $\beta$ constant and $W(\theta)=1+\alpha\sin(N\theta)$
+<p>
+  <img align="center" width="750" src="images/A_C_anis_interf.png">
+</p>
 
 # Phase Field Crystal model
 The core file of the library is the PFC_classes.py file, where functions relative to different PFC models are encapsulated into different classes. Each class is provided with moethods for intializing the initial state of the density profile, as well as functions to compute the energy density, the chemical potential and other relevant quantities that can be derived from the density field.
@@ -282,3 +312,5 @@ In: Phys. Rev. Lett. 111 (2013), page 035501. doi: 10.1103/PhysRevLett.111.03550
 
 [2] Vidar Skogvoll, Audun Skaugen, and Luiza Angheluta. “Stress in ordered systems: Ginzburg-Landau-typedensityfieldtheory”.
 In: Phys.Rev.B103.22 (2021),page224107. doi: 10.1103/PhysRevB.103.224107
+
+[3] S. M. Allen and J. W. Cahn. “A microscopic theory for antiphase boundary motion and its application to antiphase domain coarsening”. In: Acta Metallurgica 27.6 (1979), pp. 1085–1095. issn: 0001-6160. doi: https://doi.org/10.1016/0001-6160(79)90196-2.
