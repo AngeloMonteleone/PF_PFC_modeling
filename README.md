@@ -57,6 +57,7 @@ This is a sample evolution of a circular domain for the non-constant mobility. I
 <p>
   <img align="center" width="750" src="images/A_C_anis.png">
 </p>
+
 Evolution using the second model, with $\beta$ constant and $W(\theta)=1+\alpha\sin(N\theta)$
 <p>
   <img align="center" width="750" src="images/A_C_anis_interf.png">
